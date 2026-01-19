@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shorten App</title>
+    <link href="style.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div class="main">
+        <div class="child">
+            <h1>URL Shortener</h1>
+            <div>
+                <form action="">
+                    <label for="url">Enter URL:</label>
+                    <input type="url" name="url" required>
+                    <br>
+                    <label for="custom">Custom SHort URL (Optional):</label>
+                    <input type="text" name="custom" required>
+                    <br>
+                    <button>
+                        Shorten
+                    </button>
+                </form>
+                <div>
+                    <h1>Shortened URLs</h1>
+                    <ul id="list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        const form = document.querySelector("form");
+        const ul = document.querySelector("#list");
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const formData = new FormData(event.target);
+            const url = formData.get("url")
+            const custom = formData.get("custom")
+
+            const fetchData = await fetch("/shorten", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    url, custom
+                })
+            })
+            lists();
+            form.reset();
+
+        });
+
+        const lists = async () => {
+
+            const data = await fetch("/links")
+
+            const links = await data.json();
+            console.log(Object.keys(links))
+
+            for (let i of Object.keys(links)) {
+                console.log(i, links[i])
+                const li = document.createElement("li");
+                // li.innerHTML = `<a href=${links[i]}>${i}</a>: ${links[i]}`
+
+                ul.appendChild(li)
+            }
+            // console.log(await data.json(), "links", data)
+
+
+        }
+
+        lists();
+    </script>
+</body>
+
+</html>
